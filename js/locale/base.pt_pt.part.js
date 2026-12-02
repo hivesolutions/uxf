@@ -64,6 +64,13 @@ if (typeof require !== "undefined") {
         sum: "somatório",
         average: "média",
         "There was an error retrieving JSON data": "Occoreu um erro a obter dados em JSON",
+        Decrease: "Diminuir",
+        Increase: "Aumentar",
+        "Clear search": "Limpar a pesquisa",
+        "Advanced filter": "Filtro avançado",
+        "Change view": "Mudar a vista",
+        "Add filter": "Adicionar filtro",
+        "Remove filter": "Remover filtro",
         COUNTRIES: [
             "Afeganistão",
             "Albania",

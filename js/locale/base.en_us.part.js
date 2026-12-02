@@ -64,6 +64,13 @@ if (typeof require !== "undefined") {
         sum: "sum",
         average: "average",
         "There was an error retrieving JSON data": "There was an error retrieving JSON data",
+        Decrease: "Decrease",
+        Increase: "Increase",
+        "Clear search": "Clear search",
+        "Advanced filter": "Advanced filter",
+        "Change view": "Change view",
+        "Add filter": "Add filter",
+        "Remove filter": "Remove filter",
         COUNTRIES: [
             "Afghanistan",
             "Albania",

@@ -103,8 +103,14 @@ if (typeof require !== "undefined") {
             var minusButton = jQuery(".button.minus", incrementalField);
             var plusButton = jQuery(".button.plus", incrementalField);
 
+            // turns both the minus and the plus buttons into controls, so
+            // that they are reachable with the keyboard and named for the
+            // assistive technology (eg: screen readers)
+            minusButton.uxcontrol(jQuery.uxlocale("Decrease"));
+            plusButton.uxcontrol(jQuery.uxlocale("Increase"));
+
             // registers for the click event on the minus button
-            minusButton.click(function() {
+            minusButton.click(function(event, keyboard) {
                 // retrieves the current element
                 var element = jQuery(this);
 
@@ -117,10 +123,14 @@ if (typeof require !== "undefined") {
                 textField.focus();
                 __decrement(incrementalField, options);
                 textField.blur();
+
+                // in case the click came from the keyboard the focus is
+                // returned to the button, so that it's not lost
+                keyboard && element.focus();
             });
 
             // registers for the click event on the plus button
-            plusButton.click(function() {
+            plusButton.click(function(event, keyboard) {
                 // retrieves the current element
                 var element = jQuery(this);
 
@@ -133,6 +143,10 @@ if (typeof require !== "undefined") {
                 textField.focus();
                 __increment(incrementalField, options);
                 textField.blur();
+
+                // in case the click came from the keyboard the focus is
+                // returned to the button, so that it's not lost
+                keyboard && element.focus();
             });
 
             // binds the incremental field do the enabled event
