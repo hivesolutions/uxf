@@ -197,6 +197,10 @@ if (typeof require !== "undefined") {
             var button = jQuery(".button-drop-down", container);
             var elements = jQuery("> li", matchedObject);
 
+            // turns the drop down button into a control, reachable with
+            // the keyboard, named by its text (the drop down name)
+            button.uxcontrol();
+
             // checks if the drop down click event is already
             // registered in the body and sets the variable as
             // true to avoid further registrations

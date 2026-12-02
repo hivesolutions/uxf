@@ -35,6 +35,34 @@ describe("UxOverlaySearch", function() {
             const clearButton = jQuery(".overlay-search > .overlay-search-clear");
             assert.strictEqual(clearButton.length, 1);
         });
+        it("should name the clear button", () => {
+            const jQuery = global.jQuery;
+
+            jQuery("body").empty();
+            jQuery("body").append(
+                '<div class="overlay-search"><input type="text" class="text-field" /></div>'
+            );
+            jQuery(".overlay-search").uxoverlaysearch();
+
+            const clearButton = jQuery(".overlay-search > .overlay-search-clear");
+            assert.strictEqual(clearButton.attr("role"), "button");
+            assert.strictEqual(clearButton.attr("tabindex"), "0");
+            assert.strictEqual(clearButton.attr("aria-label"), "Clear search");
+        });
+        it("should name the clear button in the locale of the body", () => {
+            const jQuery = global.jQuery;
+
+            jQuery("body").empty();
+            jQuery("body").attr("data-locale", "pt-pt");
+            jQuery("body").append(
+                '<div class="overlay-search"><input type="text" class="text-field" /></div>'
+            );
+            jQuery(".overlay-search").uxoverlaysearch();
+            jQuery("body").removeAttr("data-locale");
+
+            const clearButton = jQuery(".overlay-search > .overlay-search-clear");
+            assert.strictEqual(clearButton.attr("aria-label"), "Limpar a pesquisa");
+        });
         it("should add a clear button to each of the overlay searches", () => {
             const jQuery = global.jQuery;
 
@@ -127,6 +155,27 @@ describe("UxOverlaySearch", function() {
             jQuery(".overlay-search-clear").click();
 
             assert.strictEqual(jQuery(".overlay-search .text-field").val(), "");
+        });
+        it("should clear the text field with the enter key in the clear button", () => {
+            const jQuery = global.jQuery;
+
+            jQuery("body").empty();
+            jQuery("body").append(
+                '<div class="overlay-search"><input type="text" class="text-field" /></div>'
+            );
+            jQuery(".overlay-search .text-field").uxtextfield();
+            jQuery(".overlay-search").uxoverlaysearch();
+            jQuery(".overlay-search .text-field").uxtextfield("value", { value: "admin" });
+
+            const event = jQuery.Event("keydown");
+            event.keyCode = 13;
+            jQuery(".overlay-search-clear").trigger(event);
+
+            assert.strictEqual(jQuery(".overlay-search .text-field").val(), "");
+            assert.strictEqual(
+                document.activeElement,
+                jQuery(".overlay-search .text-field").get(0)
+            );
         });
         it("should focus the text field with the click in the clear button", () => {
             const jQuery = global.jQuery;
