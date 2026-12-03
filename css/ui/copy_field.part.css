@@ -1,0 +1,20 @@
+.copy-field {
+    display: flex;
+    display: -webkit-flex;
+}
+
+.copy-field .copy-field-value {
+    flex: 1;
+    -webkit-flex: 1;
+    min-width: 0px;
+}
+
+.copy-field .copy-field-button {
+    cursor: pointer;
+    user-select: none;
+    -o-user-select: none;
+    -ms-user-select: none;
+    -moz-user-select: none;
+    -khtml-user-select: none;
+    -webkit-user-select: none;
+}
