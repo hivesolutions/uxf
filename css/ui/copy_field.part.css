@@ -10,6 +10,7 @@
     -khtml-box-sizing: border-box;
     -webkit-box-sizing: border-box;
     display: block;
+    padding-right: 80px;
     width: 100%;
 }
 
