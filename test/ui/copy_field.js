@@ -17,6 +17,17 @@ const unsetClipboard = () => {
     delete global.window.navigator.clipboard;
 };
 
+const setCommand = command => {
+    Object.defineProperty(global.document, "execCommand", {
+        value: command,
+        configurable: true
+    });
+};
+
+const unsetCommand = () => {
+    delete global.document.execCommand;
+};
+
 describe("UxCopyField", function() {
     describe("#basic", function() {
         it("should be defined", () => {
@@ -73,6 +84,7 @@ describe("UxCopyField", function() {
     describe("#copy", function() {
         afterEach(() => {
             unsetClipboard();
+            unsetCommand();
         });
 
         it("should write the value to the clipboard and show it as copied", async () => {
@@ -254,6 +266,108 @@ describe("UxCopyField", function() {
             jQuery(".copy-field-button").click();
 
             assert.deepStrictEqual(events, ["refused"]);
+        });
+        it("should copy with the copy command when there is no clipboard", () => {
+            const jQuery = global.jQuery;
+            const commands = [];
+            const events = [];
+
+            setCommand(name => {
+                commands.push(name);
+                return true;
+            });
+
+            jQuery("body").empty();
+            jQuery("body").append(
+                '<div class="copy-field">' +
+                    '<input type="text" class="copy-field-value" value="fd8f6331" readonly="readonly" />' +
+                    "</div>"
+            );
+            jQuery(".copy-field").uxcopyfield();
+            jQuery(".copy-field").bind("copied", () => events.push("copied"));
+            jQuery(".copy-field").bind("refused", () => events.push("refused"));
+
+            jQuery(".copy-field-button").click();
+
+            const value = jQuery(".copy-field-value").get(0);
+            assert.deepStrictEqual(commands, ["copy"]);
+            assert.deepStrictEqual(events, ["copied"]);
+            assert.strictEqual(value.selectionStart, 0);
+            assert.strictEqual(value.selectionEnd, "fd8f6331".length);
+            assert.strictEqual(jQuery(".copy-field").hasClass("copied"), true);
+            assert.strictEqual(jQuery(".copy-field-button").text(), "Copied");
+        });
+        it("should copy with the copy command when the clipboard is refused", async () => {
+            const jQuery = global.jQuery;
+            const events = [];
+
+            setClipboard({
+                writeText: () => Promise.reject(new Error("NotAllowedError"))
+            });
+            setCommand(() => true);
+
+            jQuery("body").empty();
+            jQuery("body").append(
+                '<div class="copy-field">' +
+                    '<input type="text" class="copy-field-value" value="token" readonly="readonly" />' +
+                    "</div>"
+            );
+            jQuery(".copy-field").uxcopyfield();
+            jQuery(".copy-field").bind("copied", () => events.push("copied"));
+            jQuery(".copy-field").bind("refused", () => events.push("refused"));
+
+            jQuery(".copy-field-button").click();
+            await tick();
+
+            assert.deepStrictEqual(events, ["copied"]);
+            assert.strictEqual(jQuery(".copy-field").hasClass("copied"), true);
+        });
+        it("should select the value when the copy command fails", () => {
+            const jQuery = global.jQuery;
+            const events = [];
+
+            setCommand(() => false);
+
+            jQuery("body").empty();
+            jQuery("body").append(
+                '<div class="copy-field">' +
+                    '<input type="text" class="copy-field-value" value="fd8f6331" readonly="readonly" />' +
+                    "</div>"
+            );
+            jQuery(".copy-field").uxcopyfield();
+            jQuery(".copy-field").bind("copied", () => events.push("copied"));
+            jQuery(".copy-field").bind("refused", () => events.push("refused"));
+
+            jQuery(".copy-field-button").click();
+
+            const value = jQuery(".copy-field-value").get(0);
+            assert.deepStrictEqual(events, ["refused"]);
+            assert.strictEqual(value.selectionStart, 0);
+            assert.strictEqual(value.selectionEnd, "fd8f6331".length);
+            assert.strictEqual(jQuery(".copy-field").hasClass("copied"), false);
+            assert.strictEqual(jQuery(".copy-field-button").text(), "Copy");
+        });
+        it("should select the value when the copy command throws", () => {
+            const jQuery = global.jQuery;
+            const events = [];
+
+            setCommand(() => {
+                throw new Error("SecurityError");
+            });
+
+            jQuery("body").empty();
+            jQuery("body").append(
+                '<div class="copy-field">' +
+                    '<input type="text" class="copy-field-value" value="token" readonly="readonly" />' +
+                    "</div>"
+            );
+            jQuery(".copy-field").uxcopyfield();
+            jQuery(".copy-field").bind("refused", () => events.push("refused"));
+
+            jQuery(".copy-field-button").click();
+
+            assert.deepStrictEqual(events, ["refused"]);
+            assert.strictEqual(jQuery(".copy-field").hasClass("copied"), false);
         });
         it("should copy the value through the copy method", async () => {
             const jQuery = global.jQuery;

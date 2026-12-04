@@ -7,8 +7,9 @@ if (typeof require !== "undefined") {
  * infra-structure for the creation of a copy field component.
  *
  * The copy field shows a read-only value with a button that writes
- * it to the clipboard, falling back to the selection of the value
- * (for a manual copy) when the clipboard is refused or unavailable.
+ * it to the clipboard, falling back to the (legacy) copy command of
+ * the document when the clipboard is refused or unavailable, and to
+ * the selection of the value (for a manual copy) when it fails too.
  *
  * @name uxf-copy-field.js
  * @author João Magalhães <joamag@hive.pt>
@@ -115,25 +116,45 @@ if (typeof require !== "undefined") {
             var text = value.val();
 
             // retrieves the clipboard of the browser, falling back to
-            // the selection of the value in case it's not available
-            // (eg: a page served without a secure context)
+            // the copy command in case it's not available (eg: an old
+            // browser or a page served without a secure context)
             var clipboard = window.navigator && window.navigator.clipboard;
             if (!clipboard || !clipboard.writeText) {
-                _refuse(matchedObject, options);
+                _command(matchedObject, options);
                 return;
             }
 
             // writes the text to the clipboard, marking the copy field
-            // as copied on success and falling back to the selection
-            // of the value in case the clipboard is refused
+            // as copied on success and falling back to the copy command
+            // in case the clipboard is refused
             clipboard.writeText(text).then(
                 function() {
                     _copied(matchedObject, options);
                 },
                 function() {
-                    _refuse(matchedObject, options);
+                    _command(matchedObject, options);
                 }
             );
+        };
+
+        var _command = function(matchedObject, options) {
+            // selects the complete value of the copy field and tries to
+            // copy it with the (legacy) copy command of the document,
+            // refusing the copy in case the command is not supported,
+            // is not allowed or fails (the value is left selected)
+            var value = jQuery(".copy-field-value", matchedObject);
+            _selectValue(value);
+            var result = false;
+            try {
+                result = document.execCommand ? document.execCommand("copy") : false;
+            } catch (exception) {
+                result = false;
+            }
+            if (result) {
+                _copied(matchedObject, options);
+            } else {
+                _refuse(matchedObject, options);
+            }
         };
 
         var _copied = function(matchedObject, options) {
