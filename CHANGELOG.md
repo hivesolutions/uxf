@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-*
+* Copy field, a read-only value with a button that copies it to the clipboard - [hivesolutions/omni#501](https://github.com/hivesolutions/omni/issues/501)
 
 ### Changed
 

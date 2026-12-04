@@ -1,0 +1,93 @@
+.omni-style .copy-field .copy-field-value {
+    appearance: none;
+    -o-appearance: none;
+    -ms-appearance: none;
+    -moz-appearance: none;
+    -khtml-appearance: none;
+    -webkit-appearance: none;
+    background-color: #ffffff;
+    border: 1px solid #dddddd;
+    border-radius: 0px 0px 0px 0px;
+    -o-border-radius: 0px 0px 0px 0px;
+    -ms-border-radius: 0px 0px 0px 0px;
+    -moz-border-radius: 0px 0px 0px 0px;
+    -khtml-border-radius: 0px 0px 0px 0px;
+    -webkit-border-radius: 0px 0px 0px 0px;
+    box-shadow: 0px 1px 0px #ffffff;
+    -o-box-shadow: 0px 1px 0px #ffffff;
+    -ms-box-shadow: 0px 1px 0px #ffffff;
+    -moz-box-shadow: 0px 1px 0px #ffffff;
+    -khtml-box-shadow: 0px 1px 0px #ffffff;
+    -webkit-box-shadow: 0px 1px 0px #ffffff;
+    color: #2d2d2d;
+    font-family: Menlo, Consolas, "Courier New", monospace;
+    font-size: 12px;
+    height: 32px;
+    margin: 0px 0px 0px 0px;
+    outline: none;
+    -o-outline: none;
+    -ms-outline: none;
+    -moz-outline: none;
+    -khtml-outline: none;
+    -webkit-outline: none;
+    padding: 0px 83px 0px 8px;
+    text-overflow: ellipsis;
+}
+
+.omni-style .copy-field .copy-field-value:focus {
+    border-color: #3668c6;
+}
+
+.omni-style .copy-field .copy-field-button {
+    background: #c5c5c5 url(../images/button-grey.png) repeat-x left top;
+    border: 1px solid #b3b3b3;
+    box-sizing: border-box;
+    -o-box-sizing: border-box;
+    -ms-box-sizing: border-box;
+    -moz-box-sizing: border-box;
+    -khtml-box-sizing: border-box;
+    -webkit-box-sizing: border-box;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: bold;
+    height: 32px;
+    line-height: 30px;
+    min-width: 76px;
+    padding: 0px 14px 0px 14px;
+    text-align: center;
+    text-shadow: 0px -1px 0px #999999;
+    -o-text-shadow: 0px -1px 0px #999999;
+    -ms-text-shadow: 0px -1px 0px #999999;
+    -moz-text-shadow: 0px -1px 0px #999999;
+    -khtml-text-shadow: 0px -1px 0px #999999;
+    -webkit-text-shadow: 0px -1px 0px #999999;
+}
+
+.omni-style.retina-s .copy-field .copy-field-button {
+    background-image: url(../images/button-grey-2x.png);
+    background-size: 2px 108px;
+}
+
+.omni-style .copy-field .copy-field-button:hover {
+    background-position: left -36px;
+}
+
+.omni-style .copy-field .copy-field-button:active {
+    background-position: left -72px;
+}
+
+.omni-style .copy-field.copied .copy-field-button {
+    background-color: #598543;
+    background-image: url(../images/button-green.png);
+    border-color: #598543;
+    text-shadow: 0px -1px 0px #4a7b38;
+    -o-text-shadow: 0px -1px 0px #4a7b38;
+    -ms-text-shadow: 0px -1px 0px #4a7b38;
+    -moz-text-shadow: 0px -1px 0px #4a7b38;
+    -khtml-text-shadow: 0px -1px 0px #4a7b38;
+    -webkit-text-shadow: 0px -1px 0px #4a7b38;
+}
+
+.omni-style.retina-s .copy-field.copied .copy-field-button {
+    background-image: url(../images/button-green-2x.png);
+}
