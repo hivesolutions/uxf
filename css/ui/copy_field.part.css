@@ -1,16 +1,23 @@
 .copy-field {
-    display: flex;
-    display: -webkit-flex;
+    position: relative;
 }
 
 .copy-field .copy-field-value {
-    flex: 1;
-    -webkit-flex: 1;
-    min-width: 0px;
+    box-sizing: border-box;
+    -o-box-sizing: border-box;
+    -ms-box-sizing: border-box;
+    -moz-box-sizing: border-box;
+    -khtml-box-sizing: border-box;
+    -webkit-box-sizing: border-box;
+    display: block;
+    width: 100%;
 }
 
 .copy-field .copy-field-button {
     cursor: pointer;
+    position: absolute;
+    right: 0px;
+    top: 0px;
     user-select: none;
     -o-user-select: none;
     -ms-user-select: none;
