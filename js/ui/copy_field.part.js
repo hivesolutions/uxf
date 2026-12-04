@@ -68,15 +68,21 @@ if (typeof require !== "undefined") {
                 // button that may already be contained in it
                 var _element = jQuery(element);
                 var button = jQuery(".copy-field-button", _element);
-                if (button.length > 0) {
-                    return;
-                }
 
                 // creates the button that copies the value and
-                // adds it to the end of the copy field
-                button = jQuery('<span class="copy-field-button"></span>');
-                button.text(copy);
-                _element.append(button);
+                // adds it to the end of the copy field, in case
+                // there's none in it already
+                if (button.length === 0) {
+                    button = jQuery('<span class="copy-field-button"></span>');
+                    button.text(copy);
+                    _element.append(button);
+                }
+
+                // keeps the (initial) contents of the button, so that
+                // they are restored once the copied state is over
+                if (button.data("label") === undefined) {
+                    button.data("label", button.html());
+                }
             });
         };
 
@@ -84,10 +90,20 @@ if (typeof require !== "undefined") {
          * Registers the event handlers for the created objects.
          */
         var _registerHandlers = function() {
+            // filters the copy fields that are already registered (to avoid
+            // a double registration, that would copy the value more than
+            // once per click) and marks the remaining ones as registered
+            var elements = matchedObject.filter(function(index) {
+                var _element = jQuery(this);
+                var isRegistered = _element.data("registered") || false;
+                return isRegistered === false;
+            });
+            elements.data("registered", true);
+
             // retrieves the values and the buttons of the
             // copy fields to register them for their clicks
-            var value = jQuery(".copy-field-value", matchedObject);
-            var button = jQuery(".copy-field-button", matchedObject);
+            var value = jQuery(".copy-field-value", elements);
+            var button = jQuery(".copy-field-button", elements);
 
             // registers the value for the click event so that the
             // complete value is selected, ready to be copied
@@ -111,9 +127,14 @@ if (typeof require !== "undefined") {
 
         var _copy = function(matchedObject, options) {
             // retrieves the value of the copy field, the text that
-            // is going to be written to the clipboard
+            // is going to be written to the clipboard, refusing the
+            // copy in case the copy field has no value at all
             var value = jQuery(".copy-field-value", matchedObject);
             var text = value.val();
+            if (value.length === 0) {
+                _refuse(matchedObject, options);
+                return;
+            }
 
             // retrieves the clipboard of the browser, falling back to
             // the copy command in case it's not available (eg: an old
@@ -124,10 +145,22 @@ if (typeof require !== "undefined") {
                 return;
             }
 
-            // writes the text to the clipboard, marking the copy field
-            // as copied on success and falling back to the copy command
-            // in case the clipboard is refused
-            clipboard.writeText(text).then(
+            // writes the text to the clipboard, falling back to the copy
+            // command in case the clipboard fails at once (eg: a clipboard
+            // that throws instead of rejecting the write)
+            var promise = null;
+            try {
+                promise = clipboard.writeText(text);
+            } catch (exception) {
+                _command(matchedObject, options);
+                return;
+            }
+
+            // marks the copy field as copied once the clipboard takes the
+            // text, falling back to the copy command in case it's refused,
+            // which is then run out of the click (so some browsers refuse
+            // it as well, eg: Safari, leaving the value selected instead)
+            promise.then(
                 function() {
                     _copied(matchedObject, options);
                 },
@@ -138,17 +171,28 @@ if (typeof require !== "undefined") {
         };
 
         var _command = function(matchedObject, options) {
+            // refuses the copy in case the value is no longer in the
+            // document (eg: removed while the clipboard was answering),
+            // as the copy command would copy the other selection of
+            // the page instead
+            var value = jQuery(".copy-field-value", matchedObject);
+            var _value = value.get(0);
+            if (!_value || !jQuery.contains(document.documentElement, _value)) {
+                _refuse(matchedObject, options);
+                return;
+            }
+
             // selects the complete value of the copy field and tries to
             // copy it with the (legacy) copy command of the document,
             // refusing the copy in case the command is not supported,
             // is not allowed or fails (the value is left selected)
-            var value = jQuery(".copy-field-value", matchedObject);
             _selectValue(value);
             var result = false;
             try {
                 result = document.execCommand ? document.execCommand("copy") : false;
             } catch (exception) {
-                result = false;
+                // the copy command is not allowed in the current
+                // context, the copy is refused (as the result)
             }
             if (result) {
                 _copied(matchedObject, options);
@@ -159,15 +203,20 @@ if (typeof require !== "undefined") {
 
         var _copied = function(matchedObject, options) {
             // retrieves the button of the copy field and the (localized)
-            // texts of its initial and copied states
+            // text of its copied state
             var button = jQuery(".copy-field-button", matchedObject);
-            var copy = jQuery.uxlocale("Copy");
             var copied = jQuery.uxlocale("Copied");
 
-            // clears the (possible) timeout of a previous copy, so that
+            // retrieves the timeout of the copied state of the copy field,
+            // defaulting to the one of the options in case it's not set
+            var timeout = matchedObject.attr("data-timeout")
+                ? parseInt(matchedObject.attr("data-timeout"))
+                : options.timeout;
+
+            // clears the (possible) timer of a previous copy, so that
             // the copied state is kept for the complete timeout
-            var timeout = matchedObject.data("timeout");
-            timeout && clearTimeout(timeout);
+            var timer = matchedObject.data("timer");
+            timer && clearTimeout(timer);
 
             // marks the copy field as copied, changing the text of its
             // button and triggering the copied event
@@ -177,30 +226,37 @@ if (typeof require !== "undefined") {
 
             // schedules the return of the copy field to its initial
             // state, once the timeout of the copied state is over
-            timeout = setTimeout(function() {
-                matchedObject.removeClass("copied");
-                matchedObject.removeData("timeout");
-                button.text(copy);
-            }, options.timeout);
-            matchedObject.data("timeout", timeout);
+            timer = setTimeout(function() {
+                _reset(matchedObject);
+            }, timeout);
+            matchedObject.data("timer", timer);
         };
 
         var _refuse = function(matchedObject, options) {
-            // selects the complete value of the copy field, so that
-            // it may be copied manually, and triggers the refused
-            // event (the clipboard did not take the value)
-            var value = jQuery(".copy-field-value", matchedObject);
-            _selectValue(value);
+            // returns the copy field to its initial state (it may be
+            // in the copied state of a previous copy) and triggers the
+            // refused event, as neither the clipboard nor the copy
+            // command took the value
+            _reset(matchedObject);
             matchedObject.triggerHandler("refused");
+        };
+
+        var _reset = function(matchedObject) {
+            // clears the (possible) timer of the copied state and returns
+            // the copy field to its initial state, restoring the initial
+            // contents of its button
+            var button = jQuery(".copy-field-button", matchedObject);
+            var timer = matchedObject.data("timer");
+            timer && clearTimeout(timer);
+            matchedObject.removeData("timer");
+            matchedObject.removeClass("copied");
+            button.html(button.data("label"));
         };
 
         var _selectValue = function(value) {
             // focuses the value and selects its complete text, using
             // the native element (the selection is not in jQuery)
             var _value = value.get(0);
-            if (!_value) {
-                return;
-            }
             _value.focus();
             _value.select();
         };
@@ -231,9 +287,13 @@ if (typeof require !== "undefined") {
                 return value;
 
             case "copy":
-                // copies the value of the copy field to
-                // the clipboard (as the click in the button)
-                _copy(matchedObject, options);
+                // copies the value of each copy field to the
+                // clipboard (as the click in its button), each
+                // one with its own value and copied state
+                matchedObject.each(function(index, element) {
+                    var _element = jQuery(element);
+                    _copy(_element, options);
+                });
                 return true;
 
             case "default":
