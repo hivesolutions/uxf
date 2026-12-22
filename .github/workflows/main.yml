@@ -8,14 +8,28 @@ jobs:
         node-version: [16, 17, 18, 19, 20]
     runs-on: ubuntu-latest
     container: node:${{ matrix.node-version }}
+
     steps:
-      - uses: actions/checkout@v4
-      - run: |
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Checkout submodules
+        run: |
           sed -i 's/git@github.com:/https:\/\/github.com\//' .gitmodules
           git config --global --add safe.directory "*"
           git submodule update --init --recursive
-      - run: node --version
-      - run: npm install
-      - run: npm install --only=dev
-      - run: npm run lint
-      - run: npm test
+
+      - name: Show Node.js version
+        run: node --version
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Install development dependencies
+        run: npm install --only=dev
+
+      - name: Check linting
+        run: npm run lint
+
+      - name: Run tests
+        run: npm test
