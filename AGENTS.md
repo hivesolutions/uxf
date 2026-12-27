@@ -108,7 +108,7 @@ Before committing, ensure that the following operations items check:
 - [ ] Tests pass: `yarn test`
 - [ ] CHANGELOG.md is updated in [Unreleased] section
 - [ ] No debugging print statements or commented-out code
-- [ ] CRLF line endings are preserved
+- [ ] LF line endings are preserved
 - [ ] No modern JavaScript or CSS in the framework (see the Style Guide)
 - [ ] The bundles in `bin` are rebuilt when the JavaScript or the CSS change
 
