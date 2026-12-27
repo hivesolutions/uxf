@@ -1,5 +1,6 @@
 const clone = require("./clone.part");
 const content = require("./content.part");
+const control = require("./control.part");
 const country = require("./country.part");
 const decimal = require("./decimal.part");
 const document = require("./document.part");
@@ -18,6 +19,7 @@ const round = require("./round.part");
 
 Object.assign(module.exports, clone);
 Object.assign(module.exports, content);
+Object.assign(module.exports, control);
 Object.assign(module.exports, country);
 Object.assign(module.exports, decimal);
 Object.assign(module.exports, document);

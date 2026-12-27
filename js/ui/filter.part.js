@@ -172,7 +172,7 @@ if (typeof require !== "undefined") {
                 // to the filter in case the advanced flag is set
                 var filterButtons = jQuery(
                     '<div class="filter-input-buttons">' +
-                        '<div class="button filter-input-button filter-input-toggle-advanced filter-input-more"></div>' +
+                        '<div class="button filter-input-button filter-input-toggle-advanced filter-input-more" aria-expanded="false"></div>' +
                         '<div class="button filter-input-button filter-input-toggle-views"></div>' +
                         '<div class="clear"></div>' +
                         "</div>"
@@ -292,6 +292,7 @@ if (typeof require !== "undefined") {
                     var toggleAdvanced = jQuery(".filter-input-toggle-advanced", _element);
                     toggleAdvanced.removeClass("filter-input-more");
                     toggleAdvanced.addClass("filter-input-less");
+                    toggleAdvanced.attr("aria-expanded", "true");
                     filterAdvanced.css("display", "block");
                 }
 
@@ -376,6 +377,13 @@ if (typeof require !== "undefined") {
             // retrieves the filter add button to be used to add
             // a new line of filtering to the filter advanced panel
             var filterAdd = jQuery(".filter-advanced > .filter-input-add", matchedObject);
+
+            // turns the toggle advanced, the toggle views and the filter
+            // add buttons into controls, so that they are reachable with
+            // the keyboard and named for the assistive technology
+            toggleAdvanced.uxcontrol(jQuery.uxlocale("Advanced filter"));
+            toggleViews.uxcontrol(jQuery.uxlocale("Change view"));
+            filterAdd.uxcontrol(jQuery.uxlocale("Add filter"));
 
             // retrieves the filter select (all) button used
             // to select the complete set of items in the filter
@@ -692,12 +700,14 @@ if (typeof require !== "undefined") {
                     // and shows the filter advanced panel
                     element.removeClass("filter-input-more");
                     element.addClass("filter-input-less");
+                    element.attr("aria-expanded", "true");
                     filterAdvanced.show();
                 } else {
                     // changes the current filter input states
                     // and hides the filter advanced panel
                     element.removeClass("filter-input-less");
                     element.addClass("filter-input-more");
+                    element.attr("aria-expanded", "false");
                     filterAdvanced.hide();
                 }
             });
@@ -2809,6 +2819,12 @@ if (typeof require !== "undefined") {
                 _selectFilter(filter, value);
                 _update(matchedObject, options, true);
             });
+
+            // turns the remove and the add buttons of the filter line into
+            // controls, reachable with the keyboard and named for the
+            // assistive technology (eg: screen readers)
+            remove.uxcontrol(jQuery.uxlocale("Remove filter"));
+            add.uxcontrol(jQuery.uxlocale("Add filter"));
 
             // registers for the click event in the remove button to
             // remove the filter line from the list of filters

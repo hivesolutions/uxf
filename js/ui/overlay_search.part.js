@@ -89,8 +89,11 @@ if (typeof require !== "undefined") {
                 }
             });
 
-            // retrieves the clear button for the matched object
+            // retrieves the clear button for the matched object and
+            // turns it into a control, reachable with the keyboard and
+            // named for the assistive technology (eg: screen readers)
             var clearButton = jQuery(".overlay-search-clear", matchedObject);
+            clearButton.uxcontrol(jQuery.uxlocale("Clear search"));
 
             // registers for the mouse down event in the clear button
             clearButton.mousedown(function(event) {

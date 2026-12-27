@@ -1575,6 +1575,179 @@ describe("UxFilter", function() {
             ]);
         });
     });
+
+    describe("#controls", function() {
+        let uxdataquery = null;
+        let uxapply = null;
+        let queries = null;
+
+        beforeEach(() => {
+            const jQuery = global.jQuery;
+            uxdataquery = jQuery.fn.uxdataquery;
+            uxapply = jQuery.fn.uxapply;
+            queries = [];
+            jQuery.fn.uxdataquery = function(query, callback) {
+                this.attr("data-url") === "/products.json" && queries.push(query);
+            };
+            jQuery.fn.uxapply = function() {
+                return this;
+            };
+        });
+
+        afterEach(() => {
+            const jQuery = global.jQuery;
+            jQuery.fn.uxdataquery = uxdataquery;
+            jQuery.fn.uxapply = uxapply;
+            jQuery("body").removeAttr("data-locale");
+            global.dom.reconfigure({ url: "https://localhost/" });
+        });
+
+        const press = (jQuery, element, keyCode) => {
+            const event = jQuery.Event("keydown");
+            event.keyCode = keyCode;
+            element.trigger(event);
+            return event;
+        };
+
+        it("should name the toggle and the add buttons", () => {
+            const jQuery = global.jQuery;
+
+            build(jQuery, "https://localhost/products");
+
+            const toggleAdvanced = jQuery(".filter-input-toggle-advanced");
+            const toggleViews = jQuery(".filter-input-toggle-views");
+            const filterAdd = jQuery(".filter-advanced > .filter-input-add");
+            assert.strictEqual(toggleAdvanced.attr("role"), "button");
+            assert.strictEqual(toggleAdvanced.attr("tabindex"), "0");
+            assert.strictEqual(toggleAdvanced.attr("aria-label"), "Advanced filter");
+            assert.strictEqual(toggleAdvanced.attr("aria-expanded"), "false");
+            assert.strictEqual(toggleViews.attr("role"), "button");
+            assert.strictEqual(toggleViews.attr("aria-label"), "Change view");
+            assert.strictEqual(filterAdd.attr("role"), "button");
+            assert.strictEqual(filterAdd.attr("aria-label"), "Add filter");
+        });
+        it("should name the buttons in the locale of the body", () => {
+            const jQuery = global.jQuery;
+
+            jQuery("body").attr("data-locale", "pt-pt");
+            build(jQuery, "https://localhost/products");
+
+            assert.strictEqual(
+                jQuery(".filter-input-toggle-advanced").attr("aria-label"),
+                "Filtro avançado"
+            );
+            assert.strictEqual(
+                jQuery(".filter-input-toggle-views").attr("aria-label"),
+                "Mudar a vista"
+            );
+            assert.strictEqual(
+                jQuery(".filter-advanced > .filter-input-add").attr("aria-label"),
+                "Adicionar filtro"
+            );
+            assert.strictEqual(
+                jQuery(".filter-advanced-filter > .filter-input-remove").attr("aria-label"),
+                "Remover filtro"
+            );
+        });
+        it("should mark the advanced panel as expanded with the state", () => {
+            const jQuery = global.jQuery;
+
+            build(jQuery, "https://localhost/products?filters[]=name:like:paper");
+
+            const toggleAdvanced = jQuery(".filter-input-toggle-advanced");
+            assert.strictEqual(toggleAdvanced.attr("aria-expanded"), "true");
+        });
+        it("should toggle the advanced panel with the enter key", () => {
+            const jQuery = global.jQuery;
+
+            build(jQuery, "https://localhost/products");
+            const toggleAdvanced = jQuery(".filter-input-toggle-advanced");
+
+            press(jQuery, toggleAdvanced, 13);
+
+            assert.strictEqual(toggleAdvanced.attr("aria-expanded"), "true");
+            assert.strictEqual(toggleAdvanced.hasClass("filter-input-less"), true);
+            assert.strictEqual(jQuery(".filter-advanced").css("display"), "block");
+
+            press(jQuery, toggleAdvanced, 32);
+
+            assert.strictEqual(toggleAdvanced.attr("aria-expanded"), "false");
+            assert.strictEqual(toggleAdvanced.hasClass("filter-input-more"), true);
+            assert.strictEqual(jQuery(".filter-advanced").css("display"), "none");
+        });
+        it("should mark the advanced panel as expanded with the click", () => {
+            const jQuery = global.jQuery;
+
+            build(jQuery, "https://localhost/products");
+            const toggleAdvanced = jQuery(".filter-input-toggle-advanced");
+
+            toggleAdvanced.click();
+            assert.strictEqual(toggleAdvanced.attr("aria-expanded"), "true");
+
+            toggleAdvanced.click();
+            assert.strictEqual(toggleAdvanced.attr("aria-expanded"), "false");
+        });
+        it("should not select the contents with the enter key in a button", () => {
+            const jQuery = global.jQuery;
+            const selects = [];
+
+            build(jQuery, "https://localhost/products");
+            jQuery(".filter").bind("selected", () => selects.push(true));
+            jQuery(".filter-contents").append('<li class="selected">paper</li>');
+
+            press(jQuery, jQuery(".filter-input-toggle-advanced"), 13);
+
+            assert.deepStrictEqual(selects, []);
+        });
+        it("should change the view with the enter key", () => {
+            const jQuery = global.jQuery;
+
+            build(jQuery, "https://localhost/products");
+            jQuery(".filter").append('<div class="table-view"></div>');
+
+            press(jQuery, jQuery(".filter-input-toggle-views"), 13);
+
+            assert.strictEqual(jQuery(".filter").hasClass("table-list"), true);
+            assert.strictEqual(jQuery(".filter").hasClass("list-list"), false);
+        });
+        it("should add a filter line with the enter key", () => {
+            const jQuery = global.jQuery;
+
+            build(jQuery, "https://localhost/products");
+            const count = jQuery(".filter-advanced-filter").length;
+
+            press(jQuery, jQuery(".filter-advanced > .filter-input-add"), 13);
+
+            assert.strictEqual(jQuery(".filter-advanced-filter").length, count + 1);
+        });
+        it("should name the remove and the add buttons of the filter line", () => {
+            const jQuery = global.jQuery;
+
+            build(jQuery, "https://localhost/products");
+
+            const line = jQuery(".filter-advanced-filter").first();
+            const remove = jQuery("> .filter-input-remove", line);
+            const add = jQuery("> .filter-input-add", line);
+            assert.strictEqual(remove.attr("role"), "button");
+            assert.strictEqual(remove.attr("tabindex"), "0");
+            assert.strictEqual(remove.attr("aria-label"), "Remove filter");
+            assert.strictEqual(add.attr("role"), "button");
+            assert.strictEqual(add.attr("tabindex"), "0");
+            assert.strictEqual(add.attr("aria-label"), "Add filter");
+        });
+        it("should remove and add filter lines with the enter key", () => {
+            const jQuery = global.jQuery;
+
+            build(jQuery, "https://localhost/products");
+            const count = jQuery(".filter-advanced-filter").length;
+
+            press(jQuery, jQuery(".filter-advanced-filter > .filter-input-add").first(), 13);
+            assert.strictEqual(jQuery(".filter-advanced-filter").length, count + 1);
+
+            press(jQuery, jQuery(".filter-advanced-filter > .filter-input-remove").first(), 32);
+            assert.strictEqual(jQuery(".filter-advanced-filter").length, count);
+        });
+    });
 });
 
 const build = (jQuery, url, attributes) => {
