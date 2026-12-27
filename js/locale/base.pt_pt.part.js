@@ -10,6 +10,8 @@ if (typeof require !== "undefined") {
         Warning: "Alerta",
         Error: "Erro",
         Loading: "Carregando",
+        Copy: "Copiar",
+        Copied: "Copiado",
         January: "Janeiro",
         February: "Fevereiro",
         March: "Março",

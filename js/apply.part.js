@@ -82,6 +82,7 @@ if (typeof require !== "undefined") {
             var dropField = jQuery(".drop-field", matchedObject).not(".template .drop-field");
             var selectField = jQuery(".select-field", matchedObject).not(".template .select-field");
             var checkField = jQuery(".check-field", matchedObject).not(".template .check-field");
+            var copyField = jQuery(".copy-field", matchedObject).not(".template .copy-field");
             var radioField = jQuery(".radio-field", matchedObject).not(".template .radio-field");
             var switchField = jQuery(".switch-field", matchedObject).not(".template .switch-field");
             var tagField = jQuery(".tag-field", matchedObject).not(".template .tag-field");
@@ -234,6 +235,7 @@ if (typeof require !== "undefined") {
             dropField.uxdropfield();
             selectField.uxselectfield();
             checkField.uxcheckfield();
+            copyField.uxcopyfield();
             radioField.uxradiofield();
             switchField.uxswitchfield();
             tagField.uxtagfield();

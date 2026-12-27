@@ -10,6 +10,8 @@ if (typeof require !== "undefined") {
         Warning: "Warning",
         Error: "Error",
         Loading: "Loading",
+        Copy: "Copy",
+        Copied: "Copied",
         January: "January",
         February: "February",
         March: "March",
