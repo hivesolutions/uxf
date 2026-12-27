@@ -26,7 +26,7 @@ yarn test
 - Always update `CHANGELOG.md` according to semantic versioning, mentioning your changes in the unreleased section.
 - Write commit messages using [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
 - Never bump the internal package version in `package.json`. This is handled automatically by the release process.
-- JavaScript, CSS, JSON and Vue files use CRLF as the line ending.
+- Every file uses LF as the line ending.
 - The style should respect the "pretty" formatting.
 - The implementation should be done in a way that is compatible with the existing codebase.
 - The commenting style of the project is unique, try to keep commenting style consistent.

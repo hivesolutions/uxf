@@ -15,7 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 * Titles in the steps of the CI workflows
 * Line endings of the files normalized to LF
+* Migrated to ESLint 9 with the flat config format
+* Node.js versions up to 26 in the continuous integration pipeline
+* Releases built on Node.js 26
 
 ### Fixed
 
-*
+* Security update of a development dependency
