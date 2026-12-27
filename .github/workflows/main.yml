@@ -5,7 +5,7 @@ jobs:
     name: Build
     strategy:
       matrix:
-        node-version: [16, 17, 18, 19, 20]
+        node-version: [16, 17, 18, 19, 20, 21, 22, 23, 24, 26]
     runs-on: ubuntu-latest
     container: node:${{ matrix.node-version }}
 
@@ -29,6 +29,7 @@ jobs:
         run: npm install --only=dev
 
       - name: Check linting
+        if: matrix.node-version == '26'
         run: npm run lint
 
       - name: Run tests
