@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Migrated to ESLint 9 with the flat config format
 * Node.js versions up to 26 in the continuous integration pipeline
 * Releases built on Node.js 26
+* Style of the message with no results of the filter also applied outside of a filter
 
 ### Fixed
 

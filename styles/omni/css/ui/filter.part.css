@@ -15,12 +15,12 @@
     -webkit-animation: fade-in 0.2s cubic-bezier(0.645, 0.045, 0.355, 1.0);
 }
 
-.omni-style .filter .filter-no-results {
+.omni-style .filter-no-results {
     padding: 20px 20px 20px 20px;
     text-align: center;
 }
 
-.omni-style.animations .filter .filter-no-results {
+.omni-style.animations .filter-no-results {
     animation: fade-in 0.2s cubic-bezier(0.645, 0.045, 0.355, 1.0);
     -o-animation: fade-in 0.2s cubic-bezier(0.645, 0.045, 0.355, 1.0);
     -ms-animation: fade-in 0.2s cubic-bezier(0.645, 0.045, 0.355, 1.0);
@@ -29,7 +29,7 @@
     -webkit-animation: fade-in 0.2s cubic-bezier(0.645, 0.045, 0.355, 1.0);
 }
 
-.omni-style .filter .filter-no-results p {
+.omni-style .filter-no-results p {
     color: #2d2d2d;
     font-size: 18px;
     margin: 8px 0px 8px 0px;
