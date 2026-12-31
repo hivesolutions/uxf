@@ -11,8 +11,9 @@ if (typeof require !== "undefined") {
     var HOST_REGEX = new RegExp(location.host);
 
     jQuery.uxlinkasync = function(href, verify, uuid) {
-        // retrievs the reference to the body element to be used
-        // for async verification
+        // retrieves the references to the window and to the body
+        // elements to be used for async verification
+        var _window = jQuery(window);
         var _body = jQuery("body");
 
         // retrieves the logger of the plugin, to be used to
@@ -92,7 +93,6 @@ if (typeof require !== "undefined") {
         // page started to be left meanwhile (eg: an address typed by the user),
         // the value is not shared with the next requests as the page may also
         // stay after the event (eg: a file to be downloaded)
-        var _window = jQuery(window);
         var isLeaving = false;
         var onUnload = function() {
             isLeaving = true;
