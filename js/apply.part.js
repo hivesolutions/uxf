@@ -351,9 +351,13 @@ if (typeof require !== "undefined") {
 
             // applies the focus plugins, this must be done
             // after the visibility is set so that no problem
-            // with focus operations occurs (safe operation)
+            // with focus operations occurs (safe operation), the
+            // focus is kept in case the user is already filling the
+            // form, as this may take some time (eg: in a slow device)
             setTimeout(function() {
-                focus.uxfocus();
+                focus.uxfocus({
+                    keep: true
+                });
             });
         };
 

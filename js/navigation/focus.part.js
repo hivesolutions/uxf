@@ -4,8 +4,10 @@ if (typeof require !== "undefined") {
 
 (function(jQuery) {
     jQuery.fn.uxfocus = function(options) {
-        // the default values for the next
-        var defaults = {};
+        // the default values for the focus
+        var defaults = {
+            keep: false
+        };
 
         // sets the default options value
         options = options || {};
@@ -38,10 +40,25 @@ if (typeof require !== "undefined") {
             }
 
             // retrieves the complete set of currently focused
-            // elements and blurs them so that none remain
-            // focused, this operation is required otherwise any
-            // blur operation in the element would be ignored
+            // elements and verifies if they are fields of the form
+            // of the elements that are going to be focused, meaning
+            // that the user is already filling that form
             var focused = jQuery(":focus");
+            var form = focused.closest("form");
+            var isFilling = focused.is(":input") && form.has(matchedObject).length > 0;
+
+            // in case the keep option is set and the form is already
+            // being filled keeps the focus in its field, removing the
+            // trigger focus class from the elements that are not focused,
+            // as they would be presented as so
+            if (options.keep && isFilling) {
+                matchedObject.not(focused).not(focused.parents()).removeClass("focus");
+                return;
+            }
+
+            // blurs the currently focused elements so that none
+            // remain focused, this operation is required otherwise
+            // any blur operation in the element would be ignored
             focused.blur();
 
             // iterates over each of the matched
