@@ -22,3 +22,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 * Security update of a development dependency
+* Pages opened while an async link is loading no longer replaced by that link in Firefox - [#69](https://github.com/hivesolutions/uxf/issues/69)

@@ -87,6 +87,18 @@ if (typeof require !== "undefined") {
         // being processed in an async fashion
         _body.data("async_state", href);
 
+        // registers for the before unload event in the window element, only
+        // while the request is pending, so that it's possible to know if the
+        // page started to be left meanwhile (eg: an address typed by the user),
+        // the value is not shared with the next requests as the page may also
+        // stay after the event (eg: a file to be downloaded)
+        var _window = jQuery(window);
+        var isLeaving = false;
+        var onUnload = function() {
+            isLeaving = true;
+        };
+        _window.bind("beforeunload", onUnload);
+
         // runs the remove async call that will retrieve the partial contents
         // that will be used to change and re-populate the current dom, note
         // the extra async data parameter sent indicating that this is meant
@@ -142,6 +154,15 @@ if (typeof require !== "undefined") {
                 _body.triggerHandler("data", [data, href, uuid, !verify]);
             },
             error: function(request, status, error) {
+                // in case the page is being left the request was canceled by the
+                // browser (eg: Firefox reports it as a failure), so the link must
+                // not be loaded as it would replace the page that is being opened,
+                // the async operation is ended as the page may still stay
+                if (isLeaving) {
+                    _body.triggerHandler("async_end");
+                    return;
+                }
+
                 // logs the failure of the request, unless it has been aborted
                 // as its contents are not async (eg: a file to be downloaded)
                 if (status !== "abort") {
@@ -149,6 +170,11 @@ if (typeof require !== "undefined") {
                 }
 
                 document.location = href;
+            },
+            complete: function() {
+                // unregisters from the before unload event as the request
+                // is no longer pending (avoids any handler leak)
+                _window.unbind("beforeunload", onUnload);
             }
         });
 
