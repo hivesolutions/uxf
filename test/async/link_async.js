@@ -1,6 +1,7 @@
 const assert = require("assert");
 require("../../js");
 
+global.window = global.window || global.dom.window;
 global.document = global.document || global.dom.window.document;
 
 global.dom.reconfigure({ url: "https://localhost/" });

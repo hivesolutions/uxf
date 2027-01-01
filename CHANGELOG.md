@@ -22,4 +22,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 * Security update of a development dependency
+* Focus kept in the field that is already being filled when a page is opened, instead of moved to the first one - [#70](https://github.com/hivesolutions/uxf/issues/70)
 * Pages opened while an async link is loading no longer replaced by that link in Firefox - [#69](https://github.com/hivesolutions/uxf/issues/69)
